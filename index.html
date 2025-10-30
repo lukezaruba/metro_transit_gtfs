@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>Metro Transit GTFS Map</title>
+    <script type="module" src="https://js.arcgis.com/calcite-components/3.3.3/calcite.esm.js"></script>
+    <script src="https://js.arcgis.com/4.34/"></script>
+    <script type="module" src="https://js.arcgis.com/4.34/map-components/"></script>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      .timer {
+        background: #fff;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <arcgis-map basemap="streets-navigation-vector" zoom="11" center="-93.2650, 44.9778">
+      <arcgis-placement slot="top-right">
+        <div class="timer">
+          Next refresh in <span id="countdown">30</span> seconds
+        </div>
+      </arcgis-placement>
+    </arcgis-map>
+    <script type="module">
+      const [GraphicsLayer, Graphic] = await $arcgis.import([
+        "@arcgis/core/layers/GraphicsLayer.js",
+        "@arcgis/core/Graphic.js",
+      ]);
+
+      const view = document.querySelector("arcgis-map");
+      const graphicsLayer = new GraphicsLayer();
+      await view.viewOnReady();
+      view.map.add(graphicsLayer);
+
+      function loadVehicles() {
+        fetch('/vehicles')
+          .then(response => response.json())
+          .then(data => {
+            graphicsLayer.removeAll();
+            data.vehicles.forEach(function (vehicle) {
+              if (vehicle.latitude && vehicle.longitude) {
+                var point = {
+                  type: "point",
+                  longitude: vehicle.longitude,
+                  latitude: vehicle.latitude
+                };
+                var markerSymbol = {
+                  type: "simple-marker",
+                  color: [226, 119, 40],
+                  outline: { color: [255, 255, 255], width: 1 }
+                };
+                var graphic = new Graphic({
+                  geometry: point,
+                  symbol: markerSymbol,
+                  attributes: vehicle,
+                  popupTemplate: {
+                    title: "Vehicle " + vehicle.vehicleId,
+                    content: "Route: " + vehicle.route + "<br>Timestamp: " + vehicle.timestamp
+                  }
+                });
+                graphicsLayer.add(graphic);
+              }
+            });
+          });
+      }
+
+      loadVehicles();
+
+      // Refresh every 30 seconds
+      const refreshInterval = 30;
+      let countdown = refreshInterval;
+      setInterval(function () {
+        loadVehicles();
+        countdown = refreshInterval;
+      }, refreshInterval * 1000);
+
+      setInterval(function () {
+        countdown -= 1;
+        if (countdown < 0) countdown = refreshInterval;
+        document.getElementById("countdown").textContent = countdown;
+      }, 1000);
+    </script>
+  </body>
+
+</html>

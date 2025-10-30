@@ -1,0 +1,3 @@
+# Metro Transit GTFS Example
+
+This repo contains a simple example showing the Metro Transit [GTFS API's](https://svc.metrotransit.org/) (not to be confused with the [NexTrip API](https://svc.metrotransit.org/swagger/index.html)) real-time vehicle locations. In this demo, the GTFS API is hit and parsed using the proto file from the [GTFS real-time standard](https://gtfs.org/documentation/realtime/proto/). The data is then cleaned and stored in memory, before being made available through a simple web server. You can access the data either as JSON or through a map built with the ArcGIS Maps SDK for JavaScript. The only necessary packages are `requests`, `tornado`, and `protobuf` — all of which come with the ArcGIS Pro base Conda environment.
